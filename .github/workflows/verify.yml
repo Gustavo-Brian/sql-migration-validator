@@ -1,0 +1,43 @@
+name: Verify migration validator
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
+      - name: Run unit and process tests
+        shell: bash
+        run: |
+          python -B - <<'PY'
+          import unittest
+
+          suite = unittest.defaultTestLoader.discover("tests")
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          if not result.wasSuccessful() or result.testsRun <= len(result.skipped):
+              raise SystemExit("Failed checks or no active tests")
+          PY
+      - name: Exercise the historical change gate
+        shell: bash
+        run: |
+          python -I examples/make_demo.py demo
+          python -I sql_migration_validator.py demo/previous.jar demo/previous.jar
+          status=0
+          python -I sql_migration_validator.py demo/previous.jar demo/changed.jar --json || status=$?
+          test "$status" -eq 1
