@@ -213,3 +213,23 @@ class ArchiveTests(unittest.TestCase):
                 self.jar.write_bytes(raw)
                 with self.assertRaises(InvalidJar):
                     inspect_jar(self.jar)
+
+    def test_empty_zip_and_zip_with_unsupported_disk_number(self):
+        self.write([])
+        with self.assertRaises(InvalidJar):
+            inspect_jar(self.jar)
+        self.write([(BOOT + BASE, SQL)])
+        raw = bytearray(self.jar.read_bytes())
+        raw[-18] = 1
+        self.jar.write_bytes(raw)
+        with self.assertRaises(InvalidJar):
+            inspect_jar(self.jar)
+
+    def test_sql_line_endings_are_historical_bytes(self):
+        self.write([(BOOT + BASE, SQL + b"\r\n")])
+        before = inspect_jar(self.jar)
+        self.write([(BOOT + BASE, SQL + b"\n")])
+        report = compare(before, inspect_jar(self.jar))
+        self.assertEqual(report["changed"], [BASE])
+        self.assertEqual(report["unchanged"], [])
+        self.assertEqual(report["decision"], "BLOCKED")

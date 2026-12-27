@@ -177,6 +177,7 @@ def compare(previous: Artifact, candidate: Artifact) -> dict:
     last = max(map(version, old))
     removed = sorted(old.keys() - new.keys(), key=version)
     changed = sorted((n for n in old.keys() & new.keys() if old[n] != new[n]), key=version)
+    unchanged = sorted((n for n in old.keys() & new.keys() if old[n] == new[n]), key=version)
     added = sorted(new.keys() - old.keys(), key=version)
     out_of_order = [name for name in added if version(name) <= last]
     decision = "SAME_ARTIFACT" if previous.sha256 == candidate.sha256 else "REVIEW"
@@ -190,6 +191,7 @@ def compare(previous: Artifact, candidate: Artifact) -> dict:
         "root": previous.root,
         "previous_count": len(old),
         "candidate_count": len(new),
+        "unchanged": unchanged,
         "removed": removed,
         "changed": changed,
         "added": added,

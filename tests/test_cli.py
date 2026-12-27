@@ -75,6 +75,7 @@ class ProcessTests(unittest.TestCase):
         result = self.run_command(SCRIPT, self.old, new, "--json", code=3)
         body = json.loads(result.stdout)
         self.assertEqual(body["decision"], "REVIEW")
+        self.assertEqual(body["unchanged"], ["V1__books.sql"])
         self.assertEqual(body["added"], ["V2__title.sql"])
         self.assertEqual(body["out_of_order"], [])
         self.assertEqual((body["previous_count"], body["candidate_count"]), (1, 2))
