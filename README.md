@@ -4,17 +4,20 @@ Before shipping a Java application, check whether its new JAR rewrites SQL migra
 that customers may already have run. This offline Python CLI compares two artifacts,
 lists the differences and returns a decision a pipeline can act on.
 
-**Local project · Python 3.14 · Standard library only.** I extracted the comparison
-rules from a larger development platform and adapted them with AI assistance.
-The workflow is prepared for GitHub Actions. There is no published release.
+**Python 3.14 · Standard library only · Offline**
+
+Gustavo Brian developed the original check as part of a larger platform.
+This standalone adaptation was built with assistance from Codex.
 
 ## Install and run
 
-From the repository root on Linux, use CPython 3.14 with `venv` and zlib.
-The CLI is a standalone script. No package installation, JVM, Flyway installation,
-network connection or database is required.
+On Linux, use CPython 3.14 with `venv` and zlib. Clone the source and run
+these commands in Bash. After cloning, the validator needs no package
+downloads, JVM, Flyway installation, network connection or database.
 
 ```bash
+git clone https://github.com/Gustavo-Brian/sql-migration-validator.git
+cd sql-migration-validator
 python3.14 -m venv --without-pip .venv
 source .venv/bin/activate
 python -I sql_migration_validator.py --help
